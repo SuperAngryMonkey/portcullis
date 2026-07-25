@@ -1,0 +1,12 @@
+# portcullis allow-list — one hostname per line.
+# Copy to hosts.allow and edit. Each name must be something `ssh <name>` can
+# reach non-interactively from the machine running this server.
+#
+# The real hosts.allow is git-ignored on purpose: it is a map of your
+# infrastructure. Commit only this .example file.
+#
+# '#' starts a comment. Blank lines are ignored.
+
+# web-01
+# db-01
+# hypervisor-a
