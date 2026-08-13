@@ -160,7 +160,8 @@ def run(host: str, command: str, confirm: bool = False, timeout: int = DEFAULT_T
     argv = _ssh_base(timeout) + [_target(host), command]
     started = time.time()
     try:
-        proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(argv, capture_output=True, encoding="utf-8", errors="replace",
+                              stdin=subprocess.DEVNULL, start_new_session=True, timeout=timeout)
         out, err, rc = proc.stdout, proc.stderr, proc.returncode
         timed_out = False
     except subprocess.TimeoutExpired as e:
@@ -213,7 +214,8 @@ def run_script(host: str, local_path: str, args: str = "", confirm: bool = False
     remote = f"/tmp/{p.name}"
     scp = ["scp", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", str(p), f"{_target(host)}:{remote}"]
     try:
-        cp = subprocess.run(scp, capture_output=True, text=True, timeout=min(timeout, 120))
+        cp = subprocess.run(scp, capture_output=True, encoding="utf-8", errors="replace",
+                            stdin=subprocess.DEVNULL, start_new_session=True, timeout=min(timeout, 120))
         if cp.returncode != 0:
             _audit({"event": "scp_failed", "host": host, "script": str(p), "rc": cp.returncode})
             return {"ok": False, "stage": "scp", "exit_code": cp.returncode, "stderr": cp.stderr[:MAX_OUTPUT]}
